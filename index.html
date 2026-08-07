@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moreka Projects Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elevated: #1e293b;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -2px rgba(0,0,0,0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    header .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+    header .meta {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    header .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-dim);
+      font-size: 0.875rem;
+    }
+
+    /* Stats */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    /* Search */
+    .search-box {
+      margin-bottom: 24px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 14px center;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .search-box input::placeholder { color: var(--text-dim); }
+
+    /* Grid */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    /* Card */
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .project-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: #475569;
+    }
+    .project-card.hidden { display: none; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .card-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      background: rgba(59,130,246,0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .card-status {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .status-active { background: rgba(5,150,105,0.15); color: #34d399; }
+    .status-partial { background: rgba(217,119,6,0.15); color: #fbbf24; }
+    .status-inactive { background: rgba(220,38,38,0.15); color: #fca5a5; }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card-desc {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tech-tag {
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      background: rgba(59,130,246,0.1);
+      color: #93c5fd;
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #475569; }
+    .btn-disabled {
+      background: var(--border);
+      color: var(--text-dim);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 48px 0 24px;
+      color: var(--text-dim);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header h1 { font-size: 1.75rem; }
+      .projects-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .project-card {
+      animation: fadeIn 0.4s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏢 Moreka Projects Hub</h1>
+      <p class="subtitle">Directorio central de proyectos, apps y herramientas</p>
+      <div class="meta">
+        <span class="meta-item">📅 7 Ago 2026</span>
+        <span class="meta-item">🖥️ DigitalOcean 68.183.118.116</span>
+        <span class="meta-item">📦 19 proyectos</span>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">19</div>
+        <div class="stat-label">Proyectos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-active">17</div>
+        <div class="stat-label">Activos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-deployed">8</div>
+        <div class="stat-label">En producción</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-github">16</div>
+        <div class="stat-label">Repos GitHub</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Buscar proyectos por nombre, tecnología o descripción...">
+    </div>
+
+    <!-- Filters -->
+    <div class="filters" id="categoryFilters">
+      <button class="filter-btn active" data-category="all">Todos</button>
+      <button class="filter-btn" data-category="E-commerce">🛒 E-commerce</button>
+      <button class="filter-btn" data-category="Webhooks">🔗 Webhooks</button>
+      <button class="filter-btn" data-category="Analytics">📈 Analytics</button>
+      <button class="filter-btn" data-category="Web">🌐 Web</button>
+      <button class="filter-btn" data-category="Healthcare">🏥 Healthcare</button>
+      <button class="filter-btn" data-category="Automation">🔧 Automatización</button>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="projects-grid" id="projectsGrid"></div>
+
+    <footer>
+      <p>Desarrollado con ❤️‍🔥 por el equipo Moreka / Wister Márquez</p>
+      <p style="margin-top:8px; font-size:0.75rem; color:#475569;">
+        Repositorio: <a href="https://github.com/morekaoficial-lgtm/moreka-projects-hub" style="color:#64748b;">github.com/morekaoficial-lgtm/moreka-projects-hub</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    const projects = [
+      {
+        id: "PRJ-001", name: "Projects Dashboard", category: "Dashboard",
+        description: "Panel central de todos los proyectos con filtros y búsqueda.",
+        repo: "https://github.com/morekaoficial-lgtm/projects-dashboard",
+        url: "http://68.183.118.116/projects/",
+        status: "active",
+        tech: ["HTML", "CSS", "JavaScript"]
+      },
+      {
+        id: "PRJ-002", name: "Shopify Price Calculator (princing)", category: "E-commerce",
+        description: "Calculadora de listas de precios con márgenes automáticos para Shopify.",
+        repo: "https://github.com/morekaoficial-lgtm/princing",
+        url: "https://princing-9fxthf6bcvyzfvbwcwoihb.streamlit.app/",
+        status: "active",
+        tech: ["Python", "Streamlit"]
+      },
+      {
+        id: "PRJ-003", name: "Bsale ↔ Shopify Sync", category: "E-commerce",
+        description: "Sincronización de productos entre Bsale y Shopify.",
+        repo: "https://github.com/morekaoficial-lgtm/bsale-shopify-sync",
+        url: null,
+        status: "partial",
+        tech: ["Python", "Streamlit"]
+      },
+      {
+        id: "PRJ-004", name: "Pesos y Medidas — Moreka", category: "E-commerce",
+        description: "Gestión de pesos, dimensiones y costos de productos Shopify.",
+        repo: "https://github.com/morekaoficial-lgtm/pesos-medidas-moreka",
+        url: null,
+        status: "active",
+        tech: ["Python", "Streamlit", "Google Sheets"]
+      },
+      {
+        id: "PRJ-005", name: "NEBRO Image Generator", category: "E-commerce",
+        description: "Generador de imágenes profesionales de productos con IA.",
+        repo: "https://github.com/morekaoficial-lgtm/nebro-image-generator",
+        url: null,
+        status: "active",
+        tech: ["Python", "Streamlit", "Stable Diffusion"]
+      },
+      {
+        id: "PRJ-006", name: "Shopify Product Creator", category: "E-commerce",
+        description: "Automatización de creación de productos en Shopify con SEO.",
+        repo: "https://github.com/morekaoficial-lgtm/shopify-product-creator",
+        url: null,
+        status: "active",
+        tech: ["Python", "Flask", "Shopify API"]
+      },
+      {
+        id: "PRJ-007", name: "ML → Bsale Webhook Hub", category: "Webhooks",
+        description: "Servidor webhook central: Shopify + Mercado Libre ↔ Bsale.",
+        repo: "https://github.com/morekaoficial-lgtm/ml-bsale-webhook",
+        url: "http://68.183.118.116/admin",
+        status: "active",
+        tech: ["TypeScript", "Express", "Node.js"]
+      },
+      {
+        id: "PRJ-008", name: "Product Sync Bsale", category: "Webhooks",
+        description: "Sincroniza imágenes y descripción de Shopify a Bsale Web.",
+        repo: "https://github.com/morekaoficial-lgtm/product-sync-bsale",
+        url: "http://68.183.118.116:3003/admin",
+        status: "active",
+        tech: ["TypeScript", "Express", "Node.js"]
+      },
+      {
+        id: "PRJ-009", name: "Inventory Credit App", category: "Webhooks",
+        description: "Sistema de crédito de inventario para NEBRO.",
+        repo: "https://github.com/morekaoficial-lgtm/inventory-credit-app",
+        url: "http://68.183.118.116/",
+        status: "active",
+        tech: ["TypeScript", "Express", "Node.js"]
+      },
+      {
+        id: "PRJ-010", name: "NEBRO Bsale Report", category: "Analytics",
+        description: "Reporte semanal de ventas con utilidad exacta y comisión 20%.",
+        repo: "https://github.com/morekaoficial-lgtm/nebro-bsale-report",
+        url: null,
+        status: "active",
+        tech: ["Python", "Streamlit"]
+      },
+      {
+        id: "PRJ-011", name: "Moreka Market Dashboard", category: "Analytics",
+        description: "Dashboard de análisis de marketplace.",
+        repo: "https://github.com/morekaoficial-lgtm/moreka-market-dashboard",
+        url: null,
+        status: "active",
+        tech: ["Python", "Streamlit"]
+      },
+      {
+        id: "PRJ-012", name: "Marketplace Pricing Calculator", category: "Analytics",
+        description: "Calculadora de precios para marketplace con tarifas ML/Amazon.",
+        repo: "https://github.com/morekaoficial-lgtm/marketplace-pricing-calculator",
+        url: null,
+        status: "active",
+        tech: ["Python", "Streamlit"]
+      },
+      {
+        id: "PRJ-013", name: "Portafolio Wister Márquez", category: "Web",
+        description: "Portafolio profesional personal.",
+        repo: "https://github.com/wistermarquez90-oss/mi_portafolio",
+        url: "https://wistermarquez90-oss.github.io/mi_portafolio/",
+        status: "active",
+        tech: ["Astro", "Tailwind CSS"]
+      },
+      {
+        id: "PRJ-014", name: "Humanic — Centro de Investigación", category: "Web",
+        description: "Sitio web institucional para centro de investigación.",
+        repo: "https://github.com/wistermarquez90-oss/Prueba-humanic",
+        url: "https://wistermarquez90-oss.github.io/Prueba-humanic",
+        status: "active",
+        tech: ["Astro", "Tailwind CSS"]
+      },
+      {
+        id: "PRJ-015", name: "Shopy Dashboard", category: "Web",
+        description: "Dashboard para bot de Telegram (Shopy).",
+        repo: "https://github.com/morekaoficial-lgtm/shopy-dashboard",
+        url: "https://morekaoficial-lgtm.github.io/shopy-dashboard/",
+        status: "active",
+        tech: ["HTML", "JavaScript", "GitHub Pages"]
+      },
+      {
+        id: "PRJ-016", name: "Dengue App", category: "Healthcare",
+        description: "Monitoreo de casos de dengue en Estado Mérida con mapa SVG.",
+        repo: "https://github.com/wistermarquez90-oss/degune1",
+        url: "https://dengue-app-2sj3.onrender.com/",
+        status: "active",
+        tech: ["React", "TypeScript", "tRPC", "PostgreSQL", "Tailwind"]
+      },
+      {
+        id: "PRJ-017", name: "MercadoLibre Sales Tracker", category: "Automation",
+        description: "Seguimiento automático de ventas de Mercado Libre.",
+        repo: "https://github.com/morekaoficial-lgtm/mercadolibre-sales",
+        url: null,
+        status: "active",
+        tech: ["Python"]
+      },
+      {
+        id: "PRJ-018", name: "Bsale Monitor", category: "Automation",
+        description: "Monitoreo de API Bsale.",
+        repo: "https://github.com/morekaoficial-lgtm/bsale-monitor",
+        url: null,
+        status: "active",
+        tech: ["Python"]
+      },
+      {
+        id: "PRJ-019", name: "Shopify Stock Monitor", category: "Automation",
+        description: "Monitoreo de stock en Shopify.",
+        repo: "https://github.com/morekaoficial-lgtm/shopify-stock-monitor",
+        url: null,
+        status: "active",
+        tech: ["Python"]
+      }
+    ];
+
+    const grid = document.getElementById('projectsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    let activeCategory = 'all';
+
+    function renderProjects(filtered) {
+      grid.innerHTML = '';
+      filtered.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'project-card';
+        card.style.animationDelay = `${i * 0.05}s`;
+
+        const statusClass = p.status === 'active' ? 'status-active' :
+                           p.status === 'partial' ? 'status-partial' : 'status-inactive';
+        const statusText = p.status === 'active' ? 'Activo' :
+                          p.status === 'partial' ? 'Parcial' : 'Inactivo';
+
+        const techTags = p.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
+
+        const urlBtn = p.url
+          ? `<a href="${p.url}" target="_blank" class="btn btn-primary">🌐 Visitar</a>`
+          : `<span class="btn btn-disabled">🌐 Sin URL</span>`;
+
+        card.innerHTML = `
+          <div class="card-header">
+            <span class="card-id">${p.id}</span>
+            <span class="card-status ${statusClass}">${statusText}</span>
+          </div>
+          <h3 class="card-title">${p.name}</h3>
+          <p class="card-desc">${p.description}</p>
+          <div class="card-meta">${techTags}</div>
+          <div class="card-actions">
+            ${urlBtn}
+            <a href="${p.repo}" target="_blank" class="btn btn-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              Repo
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterProjects() {
+      const query = searchInput.value.toLowerCase();
+      const filtered = projects.filter(p => {
+        const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
+        const matchesSearch = !query ||
+          p.name.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query) ||
+          p.tech.some(t => t.toLowerCase().includes(query));
+        return matchesCategory && matchesSearch;
+      });
+      renderProjects(filtered);
+    }
+
+    // Filter buttons
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.category;
+        filterProjects();
+      });
+    });
+
+    // Search
+    searchInput.addEventListener('input', filterProjects);
+
+    // Initial render
+    renderProjects(projects);
+  </script>
+</body>
+</html>
