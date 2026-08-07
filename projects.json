@@ -1,0 +1,212 @@
+{
+  "metadata": {
+    "title": "Moreka Projects Hub",
+    "description": "Directorio central de todos los proyectos desarrollados",
+    "last_updated": "2026-08-07",
+    "maintainer": "Wister Márquez / Moreka Team"
+  },
+  "server": {
+    "digitalocean": {
+      "ip": "68.183.118.116",
+      "droplet": "ubuntu-s-1vcpu-1gb-nyc1",
+      "services": [
+        { "name": "Projects Dashboard", "port": 80, "path": "/projects/" },
+        { "name": "ML-Bsale Webhook", "port": 3000, "path": "/webhook/health" },
+        { "name": "Inventory Credit App", "port": 3001, "path": "/" },
+        { "name": "Product Sync Bsale", "port": 3003, "path": "/admin" }
+      ]
+    }
+  },
+  "projects": [
+    {
+      "id": "PRJ-001",
+      "name": "Projects Dashboard",
+      "category": "Dashboard",
+      "description": "Panel central de todos los proyectos",
+      "repo": "https://github.com/morekaoficial-lgtm/projects-dashboard",
+      "url": "http://68.183.118.116/projects/",
+      "status": "active",
+      "tech": ["HTML", "CSS", "JavaScript"]
+    },
+    {
+      "id": "PRJ-002",
+      "name": "Shopify Price Calculator (princing)",
+      "category": "E-commerce",
+      "description": "Calculadora de listas de precios con márgenes automáticos",
+      "repo": "https://github.com/morekaoficial-lgtm/princing",
+      "url": "https://princing-9fxthf6bcvyzfvbwcwoihb.streamlit.app/",
+      "status": "active",
+      "tech": ["Python", "Streamlit"]
+    },
+    {
+      "id": "PRJ-003",
+      "name": "Bsale ↔ Shopify Sync",
+      "category": "E-commerce",
+      "description": "Sincronización de productos entre Bsale y Shopify",
+      "repo": "https://github.com/morekaoficial-lgtm/bsale-shopify-sync",
+      "url": null,
+      "status": "partial",
+      "tech": ["Python", "Streamlit"]
+    },
+    {
+      "id": "PRJ-004",
+      "name": "Pesos y Medidas — Moreka",
+      "category": "E-commerce",
+      "description": "Gestión de pesos, dimensiones y costos de productos",
+      "repo": "https://github.com/morekaoficial-lgtm/pesos-medidas-moreka",
+      "url": null,
+      "status": "active",
+      "tech": ["Python", "Streamlit", "Google Sheets"]
+    },
+    {
+      "id": "PRJ-005",
+      "name": "NEBRO Image Generator",
+      "category": "E-commerce",
+      "description": "Generador de imágenes profesionales con IA",
+      "repo": "https://github.com/morekaoficial-lgtm/nebro-image-generator",
+      "url": null,
+      "status": "active",
+      "tech": ["Python", "Streamlit", "Stable Diffusion"]
+    },
+    {
+      "id": "PRJ-006",
+      "name": "Shopify Product Creator",
+      "category": "E-commerce",
+      "description": "Automatización de creación de productos Shopify con SEO",
+      "repo": "https://github.com/morekaoficial-lgtm/shopify-product-creator",
+      "url": null,
+      "status": "active",
+      "tech": ["Python", "Flask", "Shopify API"]
+    },
+    {
+      "id": "PRJ-007",
+      "name": "ML → Bsale Webhook Hub",
+      "category": "Webhooks",
+      "description": "Servidor webhook central: Shopify + ML ↔ Bsale",
+      "repo": "https://github.com/morekaoficial-lgtm/ml-bsale-webhook",
+      "url": "http://68.183.118.116/admin",
+      "status": "active",
+      "tech": ["TypeScript", "Express", "Node.js"]
+    },
+    {
+      "id": "PRJ-008",
+      "name": "Product Sync Bsale",
+      "category": "Webhooks",
+      "description": "Sincroniza imágenes y descripción Shopify → Bsale Web",
+      "repo": "https://github.com/morekaoficial-lgtm/product-sync-bsale",
+      "url": "http://68.183.118.116:3003/admin",
+      "status": "active",
+      "tech": ["TypeScript", "Express", "Node.js"]
+    },
+    {
+      "id": "PRJ-009",
+      "name": "Inventory Credit App",
+      "category": "Webhooks",
+      "description": "Sistema de crédito de inventario para NEBRO",
+      "repo": "https://github.com/morekaoficial-lgtm/inventory-credit-app",
+      "url": "http://68.183.118.116/",
+      "status": "active",
+      "tech": ["TypeScript", "Express", "Node.js"]
+    },
+    {
+      "id": "PRJ-010",
+      "name": "NEBRO Bsale Report",
+      "category": "Analytics",
+      "description": "Reporte semanal de ventas con utilidad y comisión",
+      "repo": "https://github.com/morekaoficial-lgtm/nebro-bsale-report",
+      "url": null,
+      "status": "active",
+      "tech": ["Python", "Streamlit"]
+    },
+    {
+      "id": "PRJ-011",
+      "name": "Moreka Market Dashboard",
+      "category": "Analytics",
+      "description": "Dashboard de análisis de marketplace",
+      "repo": "https://github.com/morekaoficial-lgtm/moreka-market-dashboard",
+      "url": null,
+      "status": "active",
+      "tech": ["Python", "Streamlit"]
+    },
+    {
+      "id": "PRJ-012",
+      "name": "Marketplace Pricing Calculator",
+      "category": "Analytics",
+      "description": "Calculadora de precios para marketplace",
+      "repo": "https://github.com/morekaoficial-lgtm/marketplace-pricing-calculator",
+      "url": null,
+      "status": "active",
+      "tech": ["Python", "Streamlit"]
+    },
+    {
+      "id": "PRJ-013",
+      "name": "Portafolio Wister Márquez",
+      "category": "Web",
+      "description": "Portafolio profesional personal",
+      "repo": "https://github.com/wistermarquez90-oss/mi_portafolio",
+      "url": "https://wistermarquez90-oss.github.io/mi_portafolio/",
+      "status": "active",
+      "tech": ["Astro", "Tailwind CSS"]
+    },
+    {
+      "id": "PRJ-014",
+      "name": "Humanic — Centro de Investigación",
+      "category": "Web",
+      "description": "Sitio web institucional",
+      "repo": "https://github.com/wistermarquez90-oss/Prueba-humanic",
+      "url": "https://wistermarquez90-oss.github.io/Prueba-humanic",
+      "status": "active",
+      "tech": ["Astro", "Tailwind CSS"]
+    },
+    {
+      "id": "PRJ-015",
+      "name": "Shopy Dashboard",
+      "category": "Web",
+      "description": "Dashboard para bot de Telegram",
+      "repo": "https://github.com/morekaoficial-lgtm/shopy-dashboard",
+      "url": "https://morekaoficial-lgtm.github.io/shopy-dashboard/",
+      "status": "active",
+      "tech": ["HTML", "JavaScript", "GitHub Pages"]
+    },
+    {
+      "id": "PRJ-016",
+      "name": "Dengue App",
+      "category": "Healthcare",
+      "description": "Monitoreo de casos de dengue en Estado Mérida",
+      "repo": "https://github.com/wistermarquez90-oss/degune1",
+      "url": "https://dengue-app-2sj3.onrender.com/",
+      "status": "active",
+      "tech": ["React", "TypeScript", "tRPC", "PostgreSQL", "Tailwind"]
+    },
+    {
+      "id": "PRJ-017",
+      "name": "MercadoLibre Sales Tracker",
+      "category": "Automation",
+      "description": "Seguimiento automático de ventas ML",
+      "repo": "https://github.com/morekaoficial-lgtm/mercadolibre-sales",
+      "url": null,
+      "status": "active",
+      "tech": ["Python"]
+    },
+    {
+      "id": "PRJ-018",
+      "name": "Bsale Monitor",
+      "category": "Automation",
+      "description": "Monitoreo de API Bsale",
+      "repo": "https://github.com/morekaoficial-lgtm/bsale-monitor",
+      "url": null,
+      "status": "active",
+      "tech": ["Python"]
+    },
+    {
+      "id": "PRJ-019",
+      "name": "Shopify Stock Monitor",
+      "category": "Automation",
+      "description": "Monitoreo de stock Shopify",
+      "repo": "https://github.com/morekaoficial-lgtm/shopify-stock-monitor",
+      "url": null,
+      "status": "active",
+      "tech": ["Python"]
+    }
+  ]
+}
