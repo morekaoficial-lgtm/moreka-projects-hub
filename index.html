@@ -1,600 +1,1164 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-  <script>
-    // Protección básica (Advertencia: Insegura contra desarrolladores)
-    const accessPassword = "Moreka247$";
-    const userAttempt = prompt("Acceso restringido. Introduce la contraseña para el entorno Kimi Claw:");
-    
-    if (userAttempt !== accessPassword) {
-      // Borra todo el contenido de la página si la contraseña es incorrecta
-      document.documentElement.innerHTML = '<body style="background-color: #030712; color: #ef4444; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;"><h2>Acceso Denegado.</h2></body>';
-      throw new Error("Acceso denegado"); // Detiene la ejecución de otros scripts
-    }
-  </script>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Moreka Projects Hub</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#e8e8d8">
+  <meta name="description" content="Directorio privado de proyectos y herramientas de Moreka.">
+  <title>Moreka — Proyectos con huella</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d4ff00'/%3E%3Cg fill='%231a1a1a'%3E%3Cellipse cx='32' cy='42' rx='15' ry='12'/%3E%3Cellipse cx='13' cy='27' rx='6' ry='8'/%3E%3Cellipse cx='26' cy='16' rx='6' ry='8'/%3E%3Cellipse cx='42' cy='16' rx='6' ry='8'/%3E%3Cellipse cx='53' cy='28' rx='6' ry='8'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --bg-elevated: #1e293b;
-      --bg-card: #1e293b;
-      --border: #334155;
-      --text: #e2e8f0;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --success: #059669;
-      --warning: #d97706;
-      --error: #dc2626;
-      --radius: 12px;
-      --shadow: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px -2px rgba(0,0,0,0.3);
+      --p-warm: oklch(0.9267 0.0213 106.81);
+      --p-dark: oklch(0.2178 0 89.88);
+      --p-lime: oklch(0.9360 0.2252 121.24);
+      --p-lavender: oklch(0.7889 0.0227 335.02);
+      --p-blue: oklch(0.7218 0.0797 267.37);
+      --surface: var(--p-warm);
+      --surface-light: oklch(0.956 0.016 106.8);
+      --text: var(--p-dark);
+      --text-soft: oklch(0.385 0.012 106.8);
+      --line: oklch(0.79 0.018 106.8);
+      --accent: var(--p-lime);
+      --focus: oklch(0.48 0.12 267.37);
+      --error: oklch(0.48 0.18 25);
+      --radius: 8px;
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      min-height: 100dvh;
+      background: var(--surface);
       color: var(--text);
-      min-height: 100vh;
-      line-height: 1.6;
+      font-family: "Manrope", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
+    body.login-open { overflow: hidden; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    svg { display: block; flex-shrink: 0; }
+    a svg, button svg, .search-wrap svg, .empty-state svg { height: auto; aspect-ratio: 1; }
+    [hidden] { display: none !important; }
+    #mainContent:focus { outline: none; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    ::selection { background: var(--accent); color: var(--text); }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
-
-    /* Header */
-    header {
-      text-align: center;
-      padding: 48px 0 32px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 32px;
-    }
-    header h1 {
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 8px;
-    }
-    header .subtitle {
-      color: var(--text-muted);
-      font-size: 1.1rem;
-    }
-    header .meta {
-      margin-top: 16px;
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    header .meta-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-dim);
-      font-size: 0.875rem;
-    }
-
-    /* Stats */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 16px;
-      margin-bottom: 32px;
-    }
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      text-align: center;
-    }
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-    .stat-label {
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      font-weight: 800;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-top: 4px;
     }
 
-    /* Filters */
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .filter-btn {
-      padding: 8px 16px;
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.875rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-family: inherit;
-    }
-    .filter-btn:hover {
-      border-color: var(--accent);
-      color: var(--text);
-    }
-    .filter-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: white;
-    }
-
-    /* Search */
-    .search-box {
-      margin-bottom: 24px;
-    }
-    .search-box input {
-      width: 100%;
-      padding: 12px 16px 12px 44px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--text);
-      font-size: 1rem;
-      font-family: inherit;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: 14px center;
-    }
-    .search-box input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    .search-box input::placeholder { color: var(--text-dim); }
-
-    /* Grid */
-    .projects-grid {
+    /* Acceso */
+    .login-view {
+      min-height: 100dvh;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+      background: var(--surface-light);
     }
-
-    /* Card */
-    .project-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
+    .login-art {
+      position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    }
-    .project-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow);
-      border-color: #475569;
-    }
-    .project-card.hidden { display: none; }
-
-    .card-header {
-      display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 12px;
+      min-height: 100dvh;
+      padding: clamp(28px, 5vw, 72px);
+      overflow: hidden;
+      background: var(--text);
+      color: var(--surface-light);
     }
-    .card-id {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--text-dim);
-      background: rgba(59,130,246,0.1);
-      padding: 2px 8px;
-      border-radius: 4px;
+    .login-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.12em; }
+    .brand-paw { width: 30px; height: 30px; color: var(--accent); }
+    .login-cat { width: min(440px, 90%); margin: auto; color: var(--surface-light); }
+    .login-art-note { max-width: 34ch; color: var(--surface-light); font-size: 0.9rem; }
+    .login-form-side {
+      display: flex;
+      align-items: center;
+      padding: clamp(32px, 7vw, 96px);
     }
-    .card-status {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 9999px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .status-active { background: rgba(5,150,105,0.15); color: #34d399; }
-    .status-partial { background: rgba(217,119,6,0.15); color: #fbbf24; }
-    .status-inactive { background: rgba(220,38,38,0.15); color: #fca5a5; }
-
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-bottom: 8px;
+    .login-form-wrap { width: min(410px, 100%); margin-inline: auto; }
+    .login-form-wrap h1 { margin: 12px 0 16px; font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -0.055em; }
+    .login-intro { max-width: 36ch; margin-bottom: 40px; color: var(--text-soft); }
+    .field { margin-bottom: 24px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 0.8rem; font-weight: 800; }
+    .input-line { position: relative; }
+    .input-line input {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 0;
+      border: 0;
+      border-bottom: 2px solid var(--text);
+      border-radius: 0;
+      background: transparent;
       color: var(--text);
+      outline: none;
     }
-    .card-desc {
-      font-size: 0.875rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-      flex: 1;
+    .input-line input:focus { border-bottom-color: var(--focus); }
+    .input-line input::placeholder { color: var(--text-soft); opacity: 0.75; }
+    .password-input { padding-right: 76px !important; }
+    .show-password {
+      position: absolute;
+      right: 0;
+      top: 4px;
+      min-width: 68px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 800;
     }
-
-    .card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-    .tech-tag {
-      font-size: 0.7rem;
-      padding: 3px 10px;
-      background: rgba(59,130,246,0.1);
-      color: #93c5fd;
-      border-radius: 9999px;
-      font-weight: 500;
-    }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn {
+    .show-password:hover { text-decoration: underline; }
+    .login-error { min-height: 26px; margin: -8px 0 12px; color: var(--error); font-size: 0.85rem; font-weight: 700; }
+    .primary-button {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      text-decoration: none;
-      transition: background 0.2s;
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
+      justify-content: center;
+      gap: 12px;
+      min-height: 50px;
+      padding: 12px 22px;
+      border: 2px solid var(--text);
+      border-radius: var(--radius);
+      background: var(--text);
+      color: var(--surface-light);
+      font-weight: 800;
+      transition: transform 180ms ease-out, background-color 180ms ease-out, color 180ms ease-out;
     }
-    .btn-primary {
+    .primary-button:hover { transform: translateY(-2px); background: oklch(0.3 0 89.88); }
+    .primary-button:active { transform: translateY(0); }
+    .login-submit { width: 100%; }
+    .login-submit svg { width: 19px; transition: transform 180ms ease-out; }
+    .login-submit:hover svg { transform: translateX(4px); }
+    .privacy-note { margin-top: 20px; color: var(--text-soft); font-size: 0.76rem; }
+
+    /* Directorio */
+    .site-header { border-bottom: 1px solid var(--line); }
+    .header-inner { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .site-brand { display: flex; align-items: center; gap: 12px; }
+    .site-brand .brand-paw { color: var(--text); }
+    .brand-copy { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-copy strong { letter-spacing: 0.12em; }
+    .brand-copy span { margin-top: 3px; color: var(--text-soft); font-size: 0.72rem; }
+    .logout-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 0 8px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .logout-button:hover { text-decoration: underline; }
+    .logout-button svg { width: 18px; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      align-items: center;
+      gap: 32px;
+      min-height: 480px;
+      padding-block: 64px 52px;
+    }
+    .hero-copy h1 {
+      max-width: 760px;
+      margin: 14px 0 22px;
+      font-size: clamp(3.4rem, 8vw, 7.6rem);
+      font-weight: 800;
+      line-height: 0.91;
+      letter-spacing: -0.075em;
+    }
+    .hero-copy h1 span { position: relative; display: inline-block; z-index: 0; }
+    .hero-copy h1 span::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: -1%;
+      right: -3%;
+      bottom: 3%;
+      height: 16%;
       background: var(--accent);
-      color: white;
+      transform: rotate(-1.5deg);
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: var(--border);
+    .hero-description { max-width: 58ch; color: var(--text-soft); font-size: 1.04rem; }
+    .hero-art { position: relative; display: grid; place-items: center; min-height: 300px; }
+    .hero-cat { width: min(360px, 100%); color: var(--text); }
+    .hero-paw { position: absolute; right: 2%; top: 10%; width: 56px; color: var(--text); transform: rotate(18deg); }
+
+    .stats { display: flex; flex-wrap: wrap; border-block: 1px solid var(--line); }
+    .stat { flex: 1 1 180px; padding: 24px 28px; border-right: 1px solid var(--line); }
+    .stat:first-child { padding-left: 0; }
+    .stat:last-child { border-right: 0; }
+    .stat strong { display: block; font-size: 2rem; line-height: 1.1; letter-spacing: -0.04em; }
+    .stat span { color: var(--text-soft); font-size: 0.78rem; font-weight: 700; }
+
+    .directory { padding-block: 64px 32px; }
+    .directory-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .directory-heading h2 { margin-top: 6px; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1; letter-spacing: -0.05em; }
+    .result-count { color: var(--text-soft); font-size: 0.85rem; font-weight: 700; }
+    .directory-tools { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr); gap: 24px; align-items: start; margin-bottom: 24px; }
+    .search-wrap { position: relative; }
+    .search-wrap svg { position: absolute; left: 16px; top: 15px; width: 20px; pointer-events: none; }
+    .search-wrap input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px 12px 46px;
+      border: 1px solid var(--text);
+      border-radius: var(--radius);
+      background: var(--surface-light);
+      color: var(--text);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); }
+    .search-wrap input::placeholder { color: var(--text-soft); }
+    .filters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .filter-button {
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+    }
+    .filter-button:hover { border-color: var(--text); transform: translateY(-1px); }
+    .filter-button[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--surface-light); }
+
+    .project-list { border-top: 2px solid var(--text); }
+    .project-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      padding: 28px 16px 28px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background-color 180ms ease-out, transform 180ms ease-out;
+    }
+    .project-row:hover { background: var(--surface-light); }
+    .project-index { align-self: start; padding-top: 4px; color: var(--text-soft); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; }
+    .project-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .project-row h3 { font-size: 1.14rem; line-height: 1.35; letter-spacing: -0.02em; }
+    .project-description { max-width: 70ch; margin-top: 6px; color: var(--text-soft); font-size: 0.87rem; }
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; list-style: none; }
+    .project-tags li { position: relative; color: var(--text-soft); font-size: 0.69rem; font-weight: 700; }
+    .project-tags li + li::before { content: "·"; position: absolute; left: -10px; }
+    .badge { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: 4px; color: var(--text); font-size: 0.63rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .badge-new { background: var(--accent); }
+    .badge-partial { background: var(--p-lavender); }
+    .project-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .project-admin-actions { display: flex; gap: 8px; }
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text);
+      transition: border-color 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .icon-button svg { width: 18px; }
+    .icon-button:hover { border-color: var(--text); background: var(--surface-light); }
+    .icon-button-danger:hover { border-color: var(--error); color: var(--error); }
+    .manage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin: -4px 0 24px;
+      padding: 16px 0;
+      border-block: 1px solid var(--line);
+    }
+    .manage-note { max-width: 64ch; color: var(--text-soft); font-size: 0.78rem; }
+    .manage-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+    .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid var(--text);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .secondary-button:hover { background: var(--text); color: var(--surface-light); }
+    .secondary-button-danger:hover { border-color: var(--error); background: var(--error); color: var(--surface-light); }
+    .project-dialog, .delete-dialog {
+      width: min(640px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: 0;
+      border: 2px solid var(--text);
+      border-radius: 12px;
+      background: var(--surface);
       color: var(--text);
     }
-    .btn-secondary:hover { background: #475569; }
-    .btn-disabled {
-      background: var(--border);
-      color: var(--text-dim);
-      cursor: not-allowed;
-      opacity: 0.6;
+    .project-dialog::backdrop, .delete-dialog::backdrop { background: oklch(0.22 0 89.88 / 0.64); }
+    .dialog-panel { padding: clamp(24px, 5vw, 36px); overflow: auto; max-height: calc(100dvh - 36px); }
+    .dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .dialog-header h3 { margin-top: 5px; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.08; letter-spacing: -0.04em; }
+    .dialog-close { width: 44px; height: 44px; font-size: 1.4rem; line-height: 1; }
+    .project-form { display: grid; gap: 18px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .form-field { display: grid; gap: 7px; }
+    .form-field-full { grid-column: 1 / -1; }
+    .form-field label { font-size: 0.76rem; font-weight: 800; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface-light);
+      color: var(--text);
+      outline: none;
+    }
+    .form-field textarea { min-height: 104px; resize: vertical; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); }
+    .form-field [aria-invalid="true"] { border-color: var(--error); }
+    .form-hint { color: var(--text-soft); font-size: 0.72rem; }
+    .form-error { min-height: 22px; color: var(--error); font-size: 0.82rem; font-weight: 800; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .delete-dialog .dialog-panel { max-width: 480px; }
+    .delete-dialog p { margin: 10px 0 24px; color: var(--text-soft); }
+    .delete-dialog strong { color: var(--text); }
+    .toast {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      max-width: min(92vw, 560px);
+      padding: 13px 18px;
+      border: 2px solid var(--text);
+      border-radius: var(--radius);
+      background: var(--text);
+      color: var(--surface-light);
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 12px 30px oklch(0.22 0 89.88 / 0.22);
+    }
+    .visit-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 9px 15px;
+      border: 1px solid var(--text);
+      border-radius: var(--radius);
+      background: var(--text);
+      color: var(--surface-light);
+      font-size: 0.76rem;
+      font-weight: 800;
+      transition: background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .visit-link svg { width: 16px; transition: transform 160ms ease-out; }
+    .visit-link:hover { background: var(--accent); color: var(--text); }
+    .visit-link:hover svg { transform: translate(2px, -2px); }
+    .repo-link {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      transition: border-color 160ms ease-out, background-color 160ms ease-out;
+    }
+    .repo-link svg { width: 19px; }
+    .repo-link:hover { border-color: var(--text); background: var(--surface-light); }
+    .empty-state { padding: 64px 20px; border-bottom: 1px solid var(--line); text-align: center; }
+    .empty-state svg { width: 58px; margin: 0 auto 16px; }
+    .empty-state h3 { font-size: 1.4rem; }
+    .empty-state p { margin: 8px 0 20px; color: var(--text-soft); }
+
+    .site-footer { margin-top: 48px; border-top: 1px solid var(--line); }
+    .footer-inner { min-height: 140px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .footer-message { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; font-weight: 700; }
+    .footer-message svg { width: 28px; height: 28px; color: var(--text); }
+    .back-top { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.8rem; font-weight: 800; }
+    .back-top:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .login-view { grid-template-columns: minmax(0, 0.8fr) minmax(360px, 1.2fr); }
+      .login-art { padding: 32px; }
+      .login-art-note { display: none; }
+      .hero { min-height: 420px; }
+      .directory-tools { grid-template-columns: 1fr; }
+      .filters { justify-content: flex-start; }
     }
 
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 48px 0 24px;
-      color: var(--text-dim);
-      font-size: 0.875rem;
-      border-top: 1px solid var(--border);
-      margin-top: 48px;
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 32px, 1180px); }
+      .login-view { display: block; background: var(--surface-light); }
+      .login-art { min-height: 190px; padding: 24px; }
+      .login-cat { position: absolute; right: -12px; bottom: -62px; width: 230px; opacity: 0.9; }
+      .login-form-side { min-height: calc(100dvh - 190px); padding: 40px 24px; }
+      .login-form-wrap h1 { max-width: 300px; font-size: 2.65rem; }
+      .header-inner { min-height: 72px; }
+      .brand-copy span { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: auto; padding-block: 48px 36px; }
+      .hero-copy h1 { font-size: clamp(3.3rem, 18vw, 5.5rem); }
+      .hero-art { position: absolute; right: 8px; top: 116px; z-index: -1; min-height: 0; opacity: 0.12; pointer-events: none; }
+      .hero-cat { width: 230px; }
+      .hero-paw { display: none; }
+      .hero-copy { position: relative; z-index: 1; }
+      .stat { padding: 20px 12px; }
+      .stat:first-child { padding-left: 0; }
+      .stat strong { font-size: 1.65rem; }
+      .directory { padding-top: 48px; }
+      .directory-heading { align-items: start; flex-direction: column; gap: 10px; }
+      .manage-bar { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .manage-actions { justify-content: flex-start; }
+      .form-grid { grid-template-columns: 1fr; }
+      .dialog-actions { align-items: stretch; flex-direction: column-reverse; }
+      .dialog-actions button { width: 100%; }
+      .project-row { grid-template-columns: 36px minmax(0, 1fr); gap: 8px; padding: 24px 0; }
+      .project-actions { grid-column: 2; justify-content: flex-start; margin-top: 8px; }
+      .project-description { font-size: 0.85rem; }
+      .footer-inner { min-height: 150px; align-items: flex-start; justify-content: center; flex-direction: column; gap: 8px; }
     }
 
-    /* Responsive */
-    @media (max-width: 768px) {
-      header h1 { font-size: 1.75rem; }
-      .projects-grid { grid-template-columns: 1fr; }
-      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 390px) {
+      .logout-button span { display: none; }
+      .hero-copy h1 { font-size: 3.25rem; }
+      .stat { flex-basis: 33.333%; padding-inline: 8px; }
+      .stat span { font-size: 0.68rem; }
+      .filter-button { padding-inline: 12px; }
     }
 
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-
-    /* Animations */
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .project-card {
-      animation: fadeIn 0.4s ease-out;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>🏢 Moreka Projects Hub</h1>
-      <p class="subtitle">Directorio central de proyectos, apps y herramientas</p>
-      <div class="meta">
-        <span class="meta-item">📅 7 Ago 2026</span>
-        <span class="meta-item">🖥️ DigitalOcean 68.183.118.116</span>
-        <span class="meta-item">📦 19 proyectos</span>
+<body class="login-open">
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="paw" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="41" rx="16" ry="13" fill="currentColor" transform="rotate(-4 32 41)"/>
+      <ellipse cx="13" cy="26" rx="7" ry="9" fill="currentColor" transform="rotate(-24 13 26)"/>
+      <ellipse cx="27" cy="15" rx="7" ry="9" fill="currentColor" transform="rotate(-7 27 15)"/>
+      <ellipse cx="43" cy="16" rx="7" ry="9" fill="currentColor" transform="rotate(12 43 16)"/>
+      <ellipse cx="54" cy="30" rx="6" ry="8" fill="currentColor" transform="rotate(28 54 30)"/>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 420 420">
+      <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M120 350c-20-46-20-101 10-145-27-17-40-48-34-83l-5-70 63 38c25-10 52-10 77 0l63-38-5 72c5 37-11 65-38 82 29 43 31 98 10 144"/>
+        <path d="M97 91l40 28M291 91l-40 28" stroke-width="3"/>
+        <path d="M151 142l16 3M237 145l16-3" stroke-width="7"/>
+        <path d="M199 165l10 7 10-7M209 172v9m0 0c-8 8-17 7-22 2m22-2c8 8 17 7 22 2" stroke-width="3"/>
+        <path d="M155 172l-60-10m61 25-65 8m133-23 60-10m-61 25 65 8" stroke-width="3"/>
+        <path d="M148 350c-4-34 5-60 24-78m88 78c4-34-5-60-24-78M172 351h-42m130 0h-42"/>
+        <path d="M261 347c73 25 119-8 105-54-8-28-39-32-52-13-12 18 4 33 20 25"/>
+        <path d="M175 213c20 14 48 14 68 0" stroke-width="3"/>
+      </g>
+      <path d="M196 209h27l-4 24h-19z" fill="oklch(0.9360 0.2252 121.24)"/>
+      <path d="M203 221c0-6 8-7 11-2 3-5 11-4 11 2 0 7-11 13-11 13s-11-6-11-13z" fill="oklch(0.2178 0 89.88)" transform="scale(.55) translate(167 179)"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.23c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.45-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 24 24">
+      <path d="M4 20h4.5L19 9.5a2.12 2.12 0 0 0-3-3L5.5 17 4 20Zm11.5-13.5 2 2M13 7.5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V5h6v2m-8 0 1 12h8l1-12M10 11v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <section class="login-view" id="loginView" aria-labelledby="loginTitle">
+    <div class="login-art">
+      <div class="login-brand">
+        <svg class="brand-paw" aria-hidden="true"><use href="#paw"/></svg>
+        <span>MOREKA</span>
+      </div>
+      <svg class="login-cat" viewBox="0 0 420 420" role="img" aria-label="Ilustración de un gato"><use href="#cat"/></svg>
+      <p class="login-art-note">Código con propósito.<br>Respeto por todos los animales.</p>
+    </div>
+    <div class="login-form-side">
+      <div class="login-form-wrap">
+        <p class="eyebrow">Acceso privado</p>
+        <h1 id="loginTitle">Bienvenido a la guarida.</h1>
+        <p class="login-intro">Introduce tus credenciales para abrir el directorio de proyectos.</p>
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="username">Usuario</label>
+            <div class="input-line">
+              <input id="username" name="username" type="text" autocomplete="username" placeholder="Tu usuario" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <div class="input-line">
+              <input class="password-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+              <button class="show-password" id="showPassword" type="button" aria-pressed="false">Mostrar</button>
+            </div>
+          </div>
+          <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+          <button class="primary-button login-submit" type="submit">
+            Entrar al directorio
+            <svg aria-hidden="true"><use href="#arrow"/></svg>
+          </button>
+        </form>
+        <p class="privacy-note">Sesión privada en este navegador. Puedes cerrarla cuando termines.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="appView" hidden>
+    <header class="site-header" id="top">
+      <div class="shell header-inner">
+        <a class="site-brand" href="#top" aria-label="Moreka, volver al inicio">
+          <svg class="brand-paw" aria-hidden="true"><use href="#paw"/></svg>
+          <span class="brand-copy"><strong>MOREKA</strong><span>Proyectos con propósito</span></span>
+        </a>
+        <button class="logout-button" id="logoutButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4m4-4H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Cerrar sesión</span>
+        </button>
       </div>
     </header>
 
-    <!-- Stats -->
-    <div class="stats-bar">
-      <div class="stat-card">
-        <div class="stat-value" id="stat-total">19</div>
-        <div class="stat-label">Proyectos</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-active">17</div>
-        <div class="stat-label">Activos</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-deployed">8</div>
-        <div class="stat-label">En producción</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="stat-github">16</div>
-        <div class="stat-label">Repos GitHub</div>
-      </div>
-    </div>
+    <main id="mainContent" tabindex="-1">
+      <section class="shell hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">Directorio de proyectos · Moreka</p>
+          <h1 id="heroTitle">Proyectos<br>con <span>huella.</span></h1>
+          <p class="hero-description">Herramientas, experimentos y soluciones digitales reunidas en un solo lugar. Hechas con código, curiosidad y respeto por todos los animales.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg class="hero-cat" viewBox="0 0 420 420"><use href="#cat"/></svg>
+          <svg class="hero-paw" viewBox="0 0 64 64"><use href="#paw"/></svg>
+        </div>
+      </section>
 
-    <!-- Search -->
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Buscar proyectos por nombre, tecnología o descripción...">
-    </div>
+      <section class="shell stats" aria-label="Resumen del directorio">
+        <div class="stat"><strong id="statTotal">22</strong><span>Proyectos</span></div>
+        <div class="stat"><strong id="statNew">6</strong><span>Recién añadidos</span></div>
+        <div class="stat"><strong id="statRepos">16</strong><span>Repositorios</span></div>
+      </section>
 
-    <!-- Filters -->
-    <div class="filters" id="categoryFilters">
-      <button class="filter-btn active" data-category="all">Todos</button>
-      <button class="filter-btn" data-category="E-commerce">🛒 E-commerce</button>
-      <button class="filter-btn" data-category="Webhooks">🔗 Webhooks</button>
-      <button class="filter-btn" data-category="Analytics">📈 Analytics</button>
-      <button class="filter-btn" data-category="Web">🌐 Web</button>
-      <button class="filter-btn" data-category="Healthcare">🏥 Healthcare</button>
-      <button class="filter-btn" data-category="Automation">🔧 Automatización</button>
-    </div>
+      <section class="shell directory" aria-labelledby="directoryTitle">
+        <div class="directory-heading">
+          <div><p class="eyebrow">Explora y administra</p><h2 id="directoryTitle">Todos los proyectos</h2></div>
+          <div class="manage-actions">
+            <p class="result-count" id="resultCount" aria-live="polite">22 proyectos</p>
+            <button class="primary-button add-project-button" id="addProjectButton" type="button">Añadir proyecto</button>
+          </div>
+        </div>
+        <div class="manage-bar">
+          <p class="manage-note" id="storageNote">Los cambios se guardan en este navegador. Exporta un respaldo antes de usarlos en otro dispositivo.</p>
+          <div class="manage-actions">
+            <button class="secondary-button" id="exportProjectsButton" type="button">Exportar respaldo</button>
+            <button class="secondary-button secondary-button-danger" id="restoreDefaultsButton" type="button">Restaurar original</button>
+          </div>
+        </div>
+        <div class="directory-tools">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <label for="searchInput" class="eyebrow" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Buscar proyectos</label>
+            <input id="searchInput" type="search" placeholder="Buscar por nombre, descripción o etiqueta…" autocomplete="off">
+          </div>
+          <div class="filters" id="filters" aria-label="Filtrar por categoría">
+            <button class="filter-button" type="button" data-category="all" aria-pressed="true">Todos</button>
+            <button class="filter-button" type="button" data-category="new" aria-pressed="false">Nuevos</button>
+            <button class="filter-button" type="button" data-category="E-commerce" aria-pressed="false">E-commerce</button>
+            <button class="filter-button" type="button" data-category="Analytics" aria-pressed="false">Analytics</button>
+            <button class="filter-button" type="button" data-category="Automation" aria-pressed="false">Automation</button>
+            <button class="filter-button" type="button" data-category="Web" aria-pressed="false">Web</button>
+            <button class="filter-button" type="button" data-category="Webhooks" aria-pressed="false">Webhooks</button>
+            <button class="filter-button" type="button" data-category="Otros" aria-pressed="false">Otros</button>
+          </div>
+        </div>
 
-    <!-- Projects Grid -->
-    <div class="projects-grid" id="projectsGrid"></div>
+        <div class="project-list" id="projectList"></div>
+        <div class="empty-state" id="emptyState" hidden>
+          <svg aria-hidden="true"><use href="#paw"/></svg>
+          <h3>No encontramos esa huella</h3>
+          <p>Prueba con otra palabra o vuelve a ver todos los proyectos.</p>
+          <button class="primary-button" id="resetFilters" type="button">Limpiar búsqueda</button>
+        </div>
+      </section>
+    </main>
 
-    <footer>
-      <p>Desarrollado con ❤️‍🔥 por el equipo Moreka / Wister Márquez</p>
-      <p style="margin-top:8px; font-size:0.75rem; color:#475569;">
-        Repositorio: <a href="https://github.com/morekaoficial-lgtm/moreka-projects-hub" style="color:#64748b;">github.com/morekaoficial-lgtm/moreka-projects-hub</a>
-      </p>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p class="footer-message"><svg aria-hidden="true"><use href="#paw"/></svg>Hecho con código y cariño animal. · Moreka © 2026</p>
+        <a class="back-top" href="#top">Volver arriba ↑</a>
+      </div>
     </footer>
+
+    <dialog class="project-dialog" id="projectDialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog-panel">
+        <div class="dialog-header">
+          <div><p class="eyebrow">Gestión del directorio</p><h3 id="dialogTitle">Añadir proyecto</h3></div>
+          <button class="icon-button dialog-close" id="closeProjectDialog" type="button" aria-label="Cerrar formulario">×</button>
+        </div>
+        <form class="project-form" id="projectForm" novalidate>
+          <p class="form-error" id="projectFormError" role="alert" aria-live="polite"></p>
+          <input type="hidden" id="projectId">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="projectName">Nombre</label>
+              <input id="projectName" name="name" type="text" maxlength="120" autocomplete="off" required>
+            </div>
+            <div class="form-field">
+              <label for="projectCategory">Categoría</label>
+              <select id="projectCategory" name="category" required>
+                <option value="">Selecciona una categoría</option>
+                <option>E-commerce</option>
+                <option>Analytics</option>
+                <option>Automation</option>
+                <option>Web</option>
+                <option>Webhooks</option>
+                <option>Otros</option>
+              </select>
+            </div>
+            <div class="form-field form-field-full">
+              <label for="projectDescription">Descripción</label>
+              <textarea id="projectDescription" name="description" maxlength="500" required></textarea>
+            </div>
+            <div class="form-field">
+              <label for="projectUrl">URL del proyecto</label>
+              <input id="projectUrl" name="url" type="url" inputmode="url" placeholder="https://…" autocomplete="off">
+              <p class="form-hint">Opcional. Debe empezar por http:// o https://.</p>
+            </div>
+            <div class="form-field">
+              <label for="projectRepo">Repositorio de GitHub</label>
+              <input id="projectRepo" name="repo" type="url" inputmode="url" placeholder="https://github.com/…" autocomplete="off">
+              <p class="form-hint">Opcional. Solo se aceptan enlaces de github.com.</p>
+            </div>
+            <div class="form-field form-field-full">
+              <label for="projectTags">Etiquetas</label>
+              <input id="projectTags" name="tags" type="text" maxlength="240" placeholder="Python, Streamlit, Bsale" autocomplete="off">
+              <p class="form-hint">Separa varias etiquetas con comas.</p>
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button class="secondary-button" id="cancelProjectForm" type="button">Cancelar</button>
+            <button class="primary-button" id="saveProjectButton" type="submit">Guardar proyecto</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <dialog class="delete-dialog" id="deleteDialog" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <div class="dialog-panel">
+        <p class="eyebrow">Confirmar eliminación</p>
+        <h3 id="deleteTitle">¿Eliminar este proyecto?</h3>
+        <p id="deleteMessage">Esta acción quitará el proyecto de la lista guardada en este navegador.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="cancelDeleteButton" type="button">Cancelar</button>
+          <button class="primary-button secondary-button-danger" id="confirmDeleteButton" type="button">Eliminar proyecto</button>
+        </div>
+      </div>
+    </dialog>
+
+    <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
   </div>
 
+  <noscript><p style="padding:24px;font-family:sans-serif">Esta página necesita JavaScript para validar el acceso y mostrar los proyectos.</p></noscript>
+
   <script>
-    const projects = [
-      {
-        id: "PRJ-001", name: "Projects Dashboard", category: "Dashboard",
-        description: "Panel central de todos los proyectos con filtros y búsqueda.",
-        repo: "https://github.com/morekaoficial-lgtm/projects-dashboard",
-        url: "http://68.183.118.116/projects/",
-        status: "active",
-        tech: ["HTML", "CSS", "JavaScript"]
-      },
-      {
-        id: "PRJ-002", name: "Shopify Price Calculator (princing)", category: "E-commerce",
-        description: "Calculadora de listas de precios con márgenes automáticos para Shopify.",
-        repo: "https://github.com/morekaoficial-lgtm/princing",
-        url: "https://princing-9fxthf6bcvyzfvbwcwoihb.streamlit.app/",
-        status: "active",
-        tech: ["Python", "Streamlit"]
-      },
-      {
-        id: "PRJ-003", name: "Bsale ↔ Shopify Sync", category: "E-commerce",
-        description: "Sincronización de productos entre Bsale y Shopify.",
-        repo: "https://github.com/morekaoficial-lgtm/bsale-shopify-sync",
-        url: null,
-        status: "partial",
-        tech: ["Python", "Streamlit"]
-      },
-      {
-        id: "PRJ-004", name: "Pesos y Medidas — Moreka", category: "E-commerce",
-        description: "Gestión de pesos, dimensiones y costos de productos Shopify.",
-        repo: "https://github.com/morekaoficial-lgtm/pesos-medidas-moreka",
-        url: null,
-        status: "active",
-        tech: ["Python", "Streamlit", "Google Sheets"]
-      },
-      {
-        id: "PRJ-005", name: "NEBRO Image Generator", category: "E-commerce",
-        description: "Generador de imágenes profesionales de productos con IA.",
-        repo: "https://github.com/morekaoficial-lgtm/nebro-image-generator",
-        url: null,
-        status: "active",
-        tech: ["Python", "Streamlit", "Stable Diffusion"]
-      },
-      {
-        id: "PRJ-006", name: "Shopify Product Creator", category: "E-commerce",
-        description: "Automatización de creación de productos en Shopify con SEO.",
-        repo: "https://github.com/morekaoficial-lgtm/shopify-product-creator",
-        url: null,
-        status: "active",
-        tech: ["Python", "Flask", "Shopify API"]
-      },
-      {
-        id: "PRJ-007", name: "ML → Bsale Webhook Hub", category: "Webhooks",
-        description: "Servidor webhook central: Shopify + Mercado Libre ↔ Bsale.",
-        repo: "https://github.com/morekaoficial-lgtm/ml-bsale-webhook",
-        url: "http://68.183.118.116/admin",
-        status: "active",
-        tech: ["TypeScript", "Express", "Node.js"]
-      },
-      {
-        id: "PRJ-008", name: "Product Sync Bsale", category: "Webhooks",
-        description: "Sincroniza imágenes y descripción de Shopify a Bsale Web.",
-        repo: "https://github.com/morekaoficial-lgtm/product-sync-bsale",
-        url: "http://68.183.118.116:3003/admin",
-        status: "active",
-        tech: ["TypeScript", "Express", "Node.js"]
-      },
-      {
-        id: "PRJ-009", name: "Inventory Credit App", category: "Webhooks",
-        description: "Sistema de crédito de inventario para NEBRO.",
-        repo: "https://github.com/morekaoficial-lgtm/inventory-credit-app",
-        url: "http://68.183.118.116/",
-        status: "active",
-        tech: ["TypeScript", "Express", "Node.js"]
-      },
-      {
-        id: "PRJ-010", name: "NEBRO Bsale Report", category: "Analytics",
-        description: "Reporte semanal de ventas con utilidad exacta y comisión 20%.",
-        repo: "https://github.com/morekaoficial-lgtm/nebro-bsale-report",
-        url: null,
-        status: "active",
-        tech: ["Python", "Streamlit"]
-      },
-      {
-        id: "PRJ-011", name: "Moreka Market Dashboard", category: "Analytics",
-        description: "Dashboard de análisis de marketplace.",
-        repo: "https://github.com/morekaoficial-lgtm/moreka-market-dashboard",
-        url: null,
-        status: "active",
-        tech: ["Python", "Streamlit"]
-      },
-      {
-        id: "PRJ-012", name: "Marketplace Pricing Calculator", category: "Analytics",
-        description: "Calculadora de precios para marketplace con tarifas ML/Amazon.",
-        repo: "https://github.com/morekaoficial-lgtm/marketplace-pricing-calculator",
-        url: null,
-        status: "active",
-        tech: ["Python", "Streamlit"]
-      },
-      {
-        id: "PRJ-013", name: "Portafolio Wister Márquez", category: "Web",
-        description: "Portafolio profesional personal.",
-        repo: "https://github.com/wistermarquez90-oss/mi_portafolio",
-        url: "https://wistermarquez90-oss.github.io/mi_portafolio/",
-        status: "active",
-        tech: ["Astro", "Tailwind CSS"]
-      },
-      {
-        id: "PRJ-014", name: "Humanic — Centro de Investigación", category: "Web",
-        description: "Sitio web institucional para centro de investigación.",
-        repo: "https://github.com/wistermarquez90-oss/Prueba-humanic",
-        url: "https://wistermarquez90-oss.github.io/Prueba-humanic",
-        status: "active",
-        tech: ["Astro", "Tailwind CSS"]
-      },
-      {
-        id: "PRJ-015", name: "Shopy Dashboard", category: "Web",
-        description: "Dashboard para bot de Telegram (Shopy).",
-        repo: "https://github.com/morekaoficial-lgtm/shopy-dashboard",
-        url: "https://morekaoficial-lgtm.github.io/shopy-dashboard/",
-        status: "active",
-        tech: ["HTML", "JavaScript", "GitHub Pages"]
-      },
-      {
-        id: "PRJ-016", name: "Dengue App", category: "Healthcare",
-        description: "Monitoreo de casos de dengue en Estado Mérida con mapa SVG.",
-        repo: "https://github.com/wistermarquez90-oss/degune1",
-        url: "https://dengue-app-2sj3.onrender.com/",
-        status: "active",
-        tech: ["React", "TypeScript", "tRPC", "PostgreSQL", "Tailwind"]
-      },
-      {
-        id: "PRJ-017", name: "MercadoLibre Sales Tracker", category: "Automation",
-        description: "Seguimiento automático de ventas de Mercado Libre.",
-        repo: "https://github.com/morekaoficial-lgtm/mercadolibre-sales",
-        url: null,
-        status: "active",
-        tech: ["Python"]
-      },
-      {
-        id: "PRJ-018", name: "Bsale Monitor", category: "Automation",
-        description: "Monitoreo de API Bsale.",
-        repo: "https://github.com/morekaoficial-lgtm/bsale-monitor",
-        url: null,
-        status: "active",
-        tech: ["Python"]
-      },
-      {
-        id: "PRJ-019", name: "Shopify Stock Monitor", category: "Automation",
-        description: "Monitoreo de stock en Shopify.",
-        repo: "https://github.com/morekaoficial-lgtm/shopify-stock-monitor",
-        url: null,
-        status: "active",
-        tech: ["Python"]
-      }
+    const defaultProjects = [
+      { id:"PRJ-025", name:"Precio de Nebro", category:"E-commerce", description:"Calculadora de precios para productos NEBRO.", repo:null, url:"https://nebro-pricing-zswmqhnk2m9ssencuqhegx.streamlit.app/", status:"active", isNew:true, tags:["NEBRO","Precios","Streamlit"] },
+      { id:"PRJ-020", name:"Nota de crédito", category:"E-commerce", description:"Gestión de inventario y notas de crédito por aplicar.", repo:null, url:"http://notacredito.shopyenterprise.com/", status:"active", isNew:true, tags:["Inventario","Notas de crédito"] },
+      { id:"PRJ-021", name:"Informe NEBRO WEB", category:"Analytics", description:"Informe web de ganancias y resultados de NEBRO.", repo:null, url:"https://xuwb67qzvczuk.kimi.page/", status:"active", isNew:true, tags:["NEBRO","Informes","Ganancias"] },
+      { id:"PRJ-022", name:"Calculadora de descuento", category:"E-commerce", description:"Calculadora de descuentos para marketplaces de México.", repo:null, url:"https://wegqp5ldmfjq6.kimi.page/", status:"active", isNew:true, tags:["Marketplaces","Descuentos"] },
+      { id:"PRJ-023", name:"Validación de pagos de Bsale", category:"Automation", description:"Conciliación y validación de pagos entre Bsale y bancos.", repo:null, url:"https://edlyzent4j7g4.kimi.pro/", status:"active", isNew:true, tags:["Bsale","Pagos","Conciliación"] },
+      { id:"PRJ-024", name:"Ganancias de marketplace", category:"Analytics", description:"Análisis de ganancias en marketplaces y promociones con IA.", repo:null, url:"http://68.183.118.116:3003/", status:"active", isNew:true, tags:["Marketplaces","Ganancias","IA"] },
+      { id:"PRJ-001", name:"Projects Dashboard", category:"Otros", description:"Panel central de todos los proyectos con filtros y búsqueda.", repo:"https://github.com/morekaoficial-lgtm/projects-dashboard", url:"http://68.183.118.116/projects/", status:"active", tags:["HTML","CSS","JavaScript"] },
+      { id:"PRJ-002", name:"Shopify Price Calculator (princing)", category:"E-commerce", description:"Calculadora de listas de precios con márgenes automáticos para Shopify.", repo:"https://github.com/morekaoficial-lgtm/princing", url:"https://princing-9fxthf6bcvyzfvbwcwoihb.streamlit.app/", status:"active", tags:["Python","Streamlit"] },
+      { id:"PRJ-003", name:"Bsale ↔ Shopify Sync", category:"E-commerce", description:"Sincronización de productos entre Bsale y Shopify.", repo:"https://github.com/morekaoficial-lgtm/bsale-shopify-sync", url:null, status:"partial", tags:["Python","Streamlit"] },
+      { id:"PRJ-004", name:"Pesos y Medidas — Moreka", category:"E-commerce", description:"Gestión de pesos, dimensiones y costos de productos Shopify.", repo:"https://github.com/morekaoficial-lgtm/pesos-medidas-moreka", url:null, status:"active", tags:["Python","Streamlit","Google Sheets"] },
+      { id:"PRJ-005", name:"NEBRO Image Generator", category:"E-commerce", description:"Generador de imágenes profesionales de productos con IA.", repo:"https://github.com/morekaoficial-lgtm/nebro-image-generator", url:null, status:"active", tags:["Python","Streamlit","Stable Diffusion"] },
+      { id:"PRJ-006", name:"Shopify Product Creator", category:"E-commerce", description:"Automatización de creación de productos en Shopify con SEO.", repo:"https://github.com/morekaoficial-lgtm/shopify-product-creator", url:null, status:"active", tags:["Python","Flask","Shopify API"] },
+      { id:"PRJ-007", name:"ML → Bsale Webhook Hub", category:"Webhooks", description:"Servidor webhook central: Shopify + Mercado Libre ↔ Bsale.", repo:"https://github.com/morekaoficial-lgtm/ml-bsale-webhook", url:"http://68.183.118.116/admin", status:"active", tags:["TypeScript","Express","Node.js"] },
+      { id:"PRJ-008", name:"Product Sync Bsale", category:"Webhooks", description:"Sincroniza imágenes y descripción de Shopify a Bsale Web.", repo:"https://github.com/morekaoficial-lgtm/product-sync-bsale", url:"http://68.183.118.116:3003/admin", status:"active", tags:["TypeScript","Express","Node.js"] },
+      { id:"PRJ-009", name:"Inventory Credit App", category:"Webhooks", description:"Sistema de crédito de inventario para NEBRO.", repo:"https://github.com/morekaoficial-lgtm/inventory-credit-app", url:"http://68.183.118.116/", status:"active", tags:["TypeScript","Express","Node.js"] },
+      { id:"PRJ-010", name:"NEBRO Bsale Report", category:"Analytics", description:"Reporte semanal de ventas con utilidad exacta y comisión 20%.", repo:"https://github.com/morekaoficial-lgtm/nebro-bsale-report", url:null, status:"active", tags:["Python","Streamlit"] },
+      { id:"PRJ-011", name:"Moreka Market Dashboard", category:"Analytics", description:"Dashboard de análisis de marketplace.", repo:"https://github.com/morekaoficial-lgtm/moreka-market-dashboard", url:null, status:"active", tags:["Python","Streamlit"] },
+      { id:"PRJ-012", name:"Marketplace Pricing Calculator", category:"Analytics", description:"Calculadora de precios para marketplace con tarifas ML/Amazon.", repo:"https://github.com/morekaoficial-lgtm/marketplace-pricing-calculator", url:null, status:"active", tags:["Python","Streamlit"] },
+      { id:"PRJ-015", name:"Shopy Dashboard", category:"Web", description:"Dashboard para bot de Telegram (Shopy).", repo:"https://github.com/morekaoficial-lgtm/shopy-dashboard", url:"https://morekaoficial-lgtm.github.io/shopy-dashboard/", status:"active", tags:["HTML","JavaScript","GitHub Pages"] },
+      { id:"PRJ-017", name:"MercadoLibre Sales Tracker", category:"Automation", description:"Seguimiento automático de ventas de Mercado Libre.", repo:"https://github.com/morekaoficial-lgtm/mercadolibre-sales", url:null, status:"active", tags:["Python"] },
+      { id:"PRJ-018", name:"Bsale Monitor", category:"Automation", description:"Monitoreo de API Bsale.", repo:"https://github.com/morekaoficial-lgtm/bsale-monitor", url:null, status:"active", tags:["Python"] },
+      { id:"PRJ-019", name:"Shopify Stock Monitor", category:"Automation", description:"Monitoreo de stock en Shopify.", repo:"https://github.com/morekaoficial-lgtm/shopify-stock-monitor", url:null, status:"active", tags:["Python"] }
     ];
 
-    const grid = document.getElementById('projectsGrid');
-    const searchInput = document.getElementById('searchInput');
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    let activeCategory = 'all';
+    const STORAGE_KEY = "moreka-projects-v1";
+    const cloneDefaults = () => JSON.parse(JSON.stringify(defaultProjects));
+    const storageAvailable = (() => {
+      try {
+        const testKey = "moreka-storage-test";
+        localStorage.setItem(testKey, "1");
+        localStorage.removeItem(testKey);
+        return true;
+      } catch { return false; }
+    })();
 
-    function renderProjects(filtered) {
-      grid.innerHTML = '';
-      filtered.forEach((p, i) => {
-        const card = document.createElement('div');
-        card.className = 'project-card';
-        card.style.animationDelay = `${i * 0.05}s`;
-
-        const statusClass = p.status === 'active' ? 'status-active' :
-                           p.status === 'partial' ? 'status-partial' : 'status-inactive';
-        const statusText = p.status === 'active' ? 'Activo' :
-                          p.status === 'partial' ? 'Parcial' : 'Inactivo';
-
-        const techTags = p.tech.map(t => `<span class="tech-tag">${t}</span>`).join('');
-
-        const urlBtn = p.url
-          ? `<a href="${p.url}" target="_blank" class="btn btn-primary">🌐 Visitar</a>`
-          : `<span class="btn btn-disabled">🌐 Sin URL</span>`;
-
-        card.innerHTML = `
-          <div class="card-header">
-            <span class="card-id">${p.id}</span>
-            <span class="card-status ${statusClass}">${statusText}</span>
-          </div>
-          <h3 class="card-title">${p.name}</h3>
-          <p class="card-desc">${p.description}</p>
-          <div class="card-meta">${techTags}</div>
-          <div class="card-actions">
-            ${urlBtn}
-            <a href="${p.repo}" target="_blank" class="btn btn-secondary">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-              Repo
-            </a>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
+    function isSafeSavedUrl(value) {
+      if (value === null || value === undefined || value === "") return true;
+      try {
+        const url = new URL(value);
+        return ["http:", "https:"].includes(url.protocol);
+      } catch { return false; }
     }
 
-    function filterProjects() {
-      const query = searchInput.value.toLowerCase();
-      const filtered = projects.filter(p => {
-        const matchesCategory = activeCategory === 'all' || p.category === activeCategory;
-        const matchesSearch = !query ||
-          p.name.toLowerCase().includes(query) ||
-          p.description.toLowerCase().includes(query) ||
-          p.tech.some(t => t.toLowerCase().includes(query));
-        return matchesCategory && matchesSearch;
-      });
-      renderProjects(filtered);
+    function isValidProject(project) {
+      return project && typeof project === "object" &&
+        typeof project.id === "string" && project.id.trim() !== "" &&
+        typeof project.name === "string" && project.name.trim() !== "" &&
+        typeof project.description === "string" &&
+        typeof project.category === "string" && project.category.trim() !== "" &&
+        Array.isArray(project.tags) && project.tags.every(tag => typeof tag === "string") &&
+        isSafeSavedUrl(project.url) && isSafeSavedUrl(project.repo);
     }
 
-    // Filter buttons
-    filterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeCategory = btn.dataset.category;
-        filterProjects();
+    function loadProjects() {
+      if (!storageAvailable) return cloneDefaults();
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return cloneDefaults();
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const validProjects = parsed.filter(isValidProject);
+          if (validProjects.length === parsed.length || validProjects.length > 0) return validProjects;
+        }
+      } catch {}
+      return cloneDefaults();
+    }
+
+    let projects = loadProjects();
+
+    const ACCESS_USER = "MOREKA";
+    const ACCESS_PASSWORD = "MOREKA247$";
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginForm = document.getElementById("loginForm");
+    const username = document.getElementById("username");
+    const password = document.getElementById("password");
+    const loginError = document.getElementById("loginError");
+    const showPassword = document.getElementById("showPassword");
+    const projectList = document.getElementById("projectList");
+    const searchInput = document.getElementById("searchInput");
+    const filters = document.getElementById("filters");
+    const resultCount = document.getElementById("resultCount");
+    const emptyState = document.getElementById("emptyState");
+    const statTotal = document.getElementById("statTotal");
+    const statNew = document.getElementById("statNew");
+    const statRepos = document.getElementById("statRepos");
+    const storageNote = document.getElementById("storageNote");
+    const addProjectButton = document.getElementById("addProjectButton");
+    const exportProjectsButton = document.getElementById("exportProjectsButton");
+    const restoreDefaultsButton = document.getElementById("restoreDefaultsButton");
+    const projectDialog = document.getElementById("projectDialog");
+    const projectForm = document.getElementById("projectForm");
+    const projectFormError = document.getElementById("projectFormError");
+    const projectId = document.getElementById("projectId");
+    const projectName = document.getElementById("projectName");
+    const projectCategory = document.getElementById("projectCategory");
+    const projectDescription = document.getElementById("projectDescription");
+    const projectUrl = document.getElementById("projectUrl");
+    const projectRepo = document.getElementById("projectRepo");
+    const projectTags = document.getElementById("projectTags");
+    const closeProjectDialog = document.getElementById("closeProjectDialog");
+    const cancelProjectForm = document.getElementById("cancelProjectForm");
+    const saveProjectButton = document.getElementById("saveProjectButton");
+    const deleteDialog = document.getElementById("deleteDialog");
+    const deleteMessage = document.getElementById("deleteMessage");
+    const cancelDeleteButton = document.getElementById("cancelDeleteButton");
+    const confirmDeleteButton = document.getElementById("confirmDeleteButton");
+    const toast = document.getElementById("toast");
+    let activeCategory = "all";
+    let editingProjectId = null;
+    let deletingProjectId = null;
+    let lastDialogTrigger = null;
+    let toastTimer = null;
+
+    function hasSession() {
+      try { return sessionStorage.getItem("moreka-access") === "granted"; }
+      catch { return false; }
+    }
+
+    function openDirectory() {
+      loginView.hidden = true;
+      appView.hidden = false;
+      document.body.classList.remove("login-open");
+      document.getElementById("mainContent").focus({ preventScroll:true });
+    }
+
+    function closeDirectory() {
+      try { sessionStorage.removeItem("moreka-access"); } catch {}
+      appView.hidden = true;
+      loginView.hidden = false;
+      document.body.classList.add("login-open");
+      loginForm.reset();
+      loginError.textContent = "";
+      password.type = "password";
+      showPassword.textContent = "Mostrar";
+      showPassword.setAttribute("aria-pressed", "false");
+      window.scrollTo(0, 0);
+      username.focus();
+    }
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!username.value.trim() || !password.value) {
+        loginError.textContent = "Completa el usuario y la contraseña.";
+        (!username.value.trim() ? username : password).focus();
+        return;
+      }
+      if (username.value === ACCESS_USER && password.value === ACCESS_PASSWORD) {
+        try { sessionStorage.setItem("moreka-access", "granted"); } catch {}
+        loginError.textContent = "";
+        openDirectory();
+      } else {
+        loginError.textContent = "Usuario o contraseña incorrectos. Inténtalo de nuevo.";
+        password.focus();
+        password.select();
+      }
+    });
+
+    [username, password].forEach(input => input.addEventListener("input", () => { loginError.textContent = ""; }));
+    showPassword.addEventListener("click", () => {
+      const showing = password.type === "text";
+      password.type = showing ? "password" : "text";
+      showPassword.textContent = showing ? "Mostrar" : "Ocultar";
+      showPassword.setAttribute("aria-pressed", String(!showing));
+      password.focus();
+    });
+    document.getElementById("logoutButton").addEventListener("click", closeDirectory);
+
+    const normalize = value => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const externalAttrs = 'target="_blank" rel="noopener noreferrer"';
+    const visitIcon = '<svg aria-hidden="true"><use href="#arrow"/></svg>';
+    const githubIcon = '<svg aria-hidden="true"><use href="#github"/></svg>';
+    const pencilIcon = '<svg aria-hidden="true"><use href="#pencil"/></svg>';
+    const trashIcon = '<svg aria-hidden="true"><use href="#trash"/></svg>';
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function normalizeWebUrl(value, githubOnly = false) {
+      const trimmed = value.trim();
+      if (!trimmed) return { value: null };
+      try {
+        const url = new URL(trimmed);
+        if (!["http:", "https:"].includes(url.protocol)) {
+          return { error: "Usa únicamente enlaces que empiecen por http:// o https://." };
+        }
+        const hostname = url.hostname.toLowerCase();
+        if (githubOnly && hostname !== "github.com" && !hostname.endsWith(".github.com")) {
+          return { error: "El repositorio debe ser un enlace de github.com." };
+        }
+        return { value: url.href };
+      } catch {
+        return { error: "Escribe una URL válida, por ejemplo https://ejemplo.com/." };
+      }
+    }
+
+    function parseTags(value) {
+      return [...new Set(value.split(",").map(tag => tag.trim()).filter(Boolean))];
+    }
+
+    function updateStats() {
+      statTotal.textContent = String(projects.length);
+      statNew.textContent = String(projects.filter(project => project.isNew).length);
+      statRepos.textContent = String(projects.filter(project => project.repo).length);
+    }
+
+    function saveProjects() {
+      if (storageAvailable) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projects)); }
+        catch { storageNote.textContent = "No se pudo guardar el cambio en este navegador."; }
+      }
+      updateStats();
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.hidden = false;
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3600);
+    }
+
+    const dialogTriggers = new WeakMap();
+    function openDialog(dialog, trigger) {
+      dialogTriggers.set(dialog, trigger);
+      dialog.showModal();
+    }
+    [projectDialog, deleteDialog].forEach(dialog => {
+      dialog.addEventListener("close", () => {
+        const trigger = dialogTriggers.get(dialog);
+        dialogTriggers.delete(dialog);
+        if (trigger && document.contains(trigger)) trigger.focus();
       });
     });
 
-    // Search
-    searchInput.addEventListener('input', filterProjects);
+    function trapDialogFocus(event, dialog) {
+      if (event.key !== "Tab") return;
+      const focusable = [...dialog.querySelectorAll("button, input, select, textarea, a[href]")]
+        .filter(element => !element.disabled && element.getClientRects().length);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    projectDialog.addEventListener("keydown", event => trapDialogFocus(event, projectDialog));
+    deleteDialog.addEventListener("keydown", event => trapDialogFocus(event, deleteDialog));
+    projectDialog.addEventListener("click", event => { if (event.target === projectDialog) projectDialog.close(); });
+    deleteDialog.addEventListener("click", event => { if (event.target === deleteDialog) deleteDialog.close(); });
 
-    // Initial render
-    renderProjects(projects);
+    function clearProjectFormState() {
+      projectFormError.textContent = "";
+      [projectName, projectCategory, projectDescription, projectUrl, projectRepo].forEach(field => field.removeAttribute("aria-invalid"));
+    }
+
+    function setProjectFormError(message, field = null) {
+      projectFormError.textContent = message;
+      if (field) {
+        field.setAttribute("aria-invalid", "true");
+        field.focus();
+      }
+    }
+
+    function openProjectDialog(project = null, trigger = addProjectButton) {
+      editingProjectId = project ? project.id : null;
+      projectForm.reset();
+      clearProjectFormState();
+      document.getElementById("dialogTitle").textContent = project ? "Editar proyecto" : "Añadir proyecto";
+      saveProjectButton.textContent = project ? "Guardar cambios" : "Guardar proyecto";
+      if (project) {
+        projectId.value = project.id;
+        projectName.value = project.name;
+        if (![...projectCategory.options].some(option => option.value === project.category)) {
+          projectCategory.add(new Option(project.category, project.category));
+        }
+        projectCategory.value = project.category;
+        projectDescription.value = project.description;
+        projectUrl.value = project.url || "";
+        projectRepo.value = project.repo || "";
+        projectTags.value = (project.tags || []).join(", ");
+      }
+      openDialog(projectDialog, trigger);
+      projectName.focus();
+    }
+
+    function openDeleteDialog(project, trigger) {
+      deletingProjectId = project.id;
+      deleteMessage.innerHTML = `Se eliminará <strong>${escapeHtml(project.name)}</strong> de la lista guardada en este navegador.`;
+      confirmDeleteButton.textContent = "Eliminar proyecto";
+      openDialog(deleteDialog, trigger);
+      cancelDeleteButton.focus();
+    }
+
+    function openRestoreDialog() {
+      deletingProjectId = "__defaults__";
+      deleteMessage.textContent = `Se perderán todos los cambios y volverá la lista original de ${defaultProjects.length} proyectos.`;
+      confirmDeleteButton.textContent = "Restaurar lista";
+      openDialog(deleteDialog, restoreDefaultsButton);
+      cancelDeleteButton.focus();
+    }
+
+    closeProjectDialog.addEventListener("click", () => projectDialog.close());
+    cancelProjectForm.addEventListener("click", () => projectDialog.close());
+    cancelDeleteButton.addEventListener("click", () => deleteDialog.close());
+
+    projectForm.addEventListener("submit", event => {
+      event.preventDefault();
+      clearProjectFormState();
+      const name = projectName.value.trim();
+      const category = projectCategory.value;
+      const description = projectDescription.value.trim();
+      const urlResult = normalizeWebUrl(projectUrl.value);
+      const repoResult = normalizeWebUrl(projectRepo.value, true);
+      if (!name) return setProjectFormError("Escribe el nombre del proyecto.", projectName);
+      if (!category) return setProjectFormError("Selecciona una categoría.", projectCategory);
+      if (!description) return setProjectFormError("Escribe una descripción breve.", projectDescription);
+      if (urlResult.error) return setProjectFormError(urlResult.error, projectUrl);
+      if (repoResult.error) return setProjectFormError(repoResult.error, projectRepo);
+
+      const formProject = {
+        name,
+        category,
+        description,
+        url: urlResult.value,
+        repo: repoResult.value,
+        tags: parseTags(projectTags.value)
+      };
+
+      if (editingProjectId) {
+        const index = projects.findIndex(project => project.id === editingProjectId);
+        if (index === -1) return setProjectFormError("No se encontró el proyecto que intentas editar.");
+        projects[index] = { ...projects[index], ...formProject };
+        showToast(`Proyecto actualizado: ${name}`);
+      } else {
+        projects.unshift({
+          id: `PRJ-${Date.now().toString(36).toUpperCase()}`,
+          status: "active",
+          isNew: true,
+          ...formProject
+        });
+        showToast(`Proyecto añadido: ${name}`);
+      }
+      saveProjects();
+      renderProjects();
+      projectDialog.close();
+    });
+
+    [projectName, projectCategory, projectDescription, projectUrl, projectRepo, projectTags].forEach(field => {
+      field.addEventListener("input", () => {
+        field.removeAttribute("aria-invalid");
+        projectFormError.textContent = "";
+      });
+    });
+
+    confirmDeleteButton.addEventListener("click", () => {
+      if (deletingProjectId === "__defaults__") {
+        projects = cloneDefaults();
+        if (storageAvailable) {
+          try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        }
+        activeCategory = "all";
+        searchInput.value = "";
+        filters.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.category === "all")));
+        saveProjects();
+        renderProjects();
+        showToast("Lista original restaurada.");
+      } else {
+        const project = projects.find(item => item.id === deletingProjectId);
+        projects = projects.filter(item => item.id !== deletingProjectId);
+        saveProjects();
+        renderProjects();
+        showToast(project ? `Proyecto eliminado: ${project.name}` : "Proyecto eliminado.");
+      }
+      deletingProjectId = null;
+      deleteDialog.close();
+    });
+
+    addProjectButton.addEventListener("click", () => openProjectDialog());
+    restoreDefaultsButton.addEventListener("click", openRestoreDialog);
+    exportProjectsButton.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(projects, null, 2)], { type: "application/json" });
+      const downloadUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "respaldo-proyectos-moreka.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(downloadUrl);
+      showToast("Respaldo exportado.");
+    });
+
+    if (!storageAvailable) {
+      storageNote.textContent = "Este navegador bloquea el almacenamiento local. Los cambios solo durarán hasta recargar la página.";
+    }
+
+    function renderProjects() {
+      const query = normalize(searchInput.value.trim());
+      const visible = projects.filter(project => {
+        const categoryMatch = activeCategory === "all" ||
+          (activeCategory === "new" ? project.isNew : project.category === activeCategory);
+        const haystack = normalize([project.name, project.description, project.category, ...(project.tags || [])].join(" "));
+        return categoryMatch && (!query || haystack.includes(query));
+      });
+
+      projectList.innerHTML = visible.map((project, index) => {
+        const safeName = escapeHtml(project.name);
+        const safeDescription = escapeHtml(project.description);
+        const safeId = escapeHtml(project.id);
+        const number = String(index + 1).padStart(3, "0");
+        const webUrl = project.url && /^https?:\/\//i.test(project.url) ? project.url : null;
+        const repoUrl = project.repo && /^https?:\/\//i.test(project.repo) ? project.repo : null;
+        const newBadge = project.isNew ? '<span class="badge badge-new">Nuevo</span>' : "";
+        const partialBadge = project.status === "partial" ? '<span class="badge badge-partial">En desarrollo</span>' : "";
+        const visit = webUrl ? `<a class="visit-link" href="${escapeHtml(webUrl)}" ${externalAttrs} aria-label="Visitar ${safeName}, se abre en una pestaña nueva">Visitar ${visitIcon}</a>` : "";
+        const repo = repoUrl ? `<a class="repo-link" href="${escapeHtml(repoUrl)}" ${externalAttrs} aria-label="Abrir repositorio de ${safeName} en GitHub" title="Repositorio en GitHub">${githubIcon}</a>` : "";
+        const adminActions = `<span class="project-admin-actions">
+          <button class="icon-button" type="button" data-project-action="edit" data-project-id="${safeId}" aria-label="Editar ${safeName}">${pencilIcon}</button>
+          <button class="icon-button icon-button-danger" type="button" data-project-action="delete" data-project-id="${safeId}" aria-label="Eliminar ${safeName}">${trashIcon}</button>
+        </span>`;
+        const tags = (project.tags || []).map(tag => `<li>${escapeHtml(tag)}</li>`).join("");
+        return `<article class="project-row" data-project-row="${safeId}">
+          <span class="project-index">${number}</span>
+          <div>
+            <div class="project-title-line"><h3>${safeName}</h3>${newBadge}${partialBadge}</div>
+            <p class="project-description">${safeDescription}</p>
+            <ul class="project-tags">${tags}</ul>
+          </div>
+          <div class="project-actions">${visit}${repo}${adminActions}</div>
+        </article>`;
+      }).join("");
+
+      resultCount.textContent = `${visible.length} ${visible.length === 1 ? "proyecto" : "proyectos"}`;
+      emptyState.hidden = visible.length !== 0;
+      projectList.hidden = visible.length === 0;
+    }
+
+    projectList.addEventListener("click", event => {
+      const button = event.target.closest("button[data-project-action]");
+      if (!button) return;
+      const project = projects.find(item => item.id === button.dataset.projectId);
+      if (!project) return;
+      if (button.dataset.projectAction === "edit") openProjectDialog(project, button);
+      if (button.dataset.projectAction === "delete") openDeleteDialog(project, button);
+    });
+
+    searchInput.addEventListener("input", renderProjects);
+    filters.addEventListener("click", event => {
+      const button = event.target.closest("button[data-category]");
+      if (!button) return;
+      activeCategory = button.dataset.category;
+      filters.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      renderProjects();
+    });
+    document.getElementById("resetFilters").addEventListener("click", () => {
+      activeCategory = "all";
+      searchInput.value = "";
+      filters.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.category === "all")));
+      renderProjects();
+      searchInput.focus();
+    });
+
+    renderProjects();
+    updateStats();
+    if (hasSession()) openDirectory();
+    else username.focus();
   </script>
 </body>
 </html>
